@@ -8,6 +8,8 @@ class Rotation:
         self.keymap: dict[str, str] = {
             "英勇打击": "RCTRL-NUMPAD1",
             "撕裂": "RCTRL-NUMPAD2",
+            "破甲英勇打击": "RSHIFT-NUMPAD4",
+            "雷霆顺劈斩": "RSHIFT-NUMPAD5",
             "乘胜追击": "RSHIFT-NUMPAD3",
             "复仇": "RCTRL-NUMPAD3",
             "挫志怒吼": "RCTRL-NUMPAD4",
@@ -98,7 +100,10 @@ class Rotation:
             return Cast("防御姿态")
         # 如果 强制AOE，或自动模式且可观察近战敌人数严格大于2
         # => 执行AOE；仅单体及其他情况执行单体
-        if ctx.attack_mode == 20 or (ctx.attack_mode == 0 and ctx.player_enemies_count > 2):
+        aoe = ctx.attack_mode == 20 or (ctx.attack_mode == 0 and ctx.player_enemies_count > 2)
+        if ctx.leveling_enabled:
+            result = self.leveling_rotation(ctx, rage, aoe)
+        elif aoe:
             result = self.aoe_rotation(ctx, rage)
         else:
             result = self.single_target_rotation(ctx, rage)
@@ -109,99 +114,133 @@ class Rotation:
         return Idle("无满足条件的技能")
 
     def single_target_rotation(self, ctx: Context, rage: float) -> Cast | None:
-        # 如果 目标在近战范围，且盾牌格挡冷却为0、怒气≥10且自身无盾牌格挡
+        # 如果目标在近战范围、盾牌格挡可用且冷却结束，自身无格挡
         # => 施放盾牌格挡
-        if ctx.target_in_melee_range and (ctx.spell_cd_shield_block == 0 and rage >= 10 and not ctx.player_has_buff_shield_block):
+        if ctx.target_in_melee_range and ctx.spell_usable_shield_block and ctx.spell_cd_shield_block == 0 and not ctx.player_has_buff_shield_block:
             return Cast("盾牌格挡")
-        # 如果 当前目标在近战范围、乘胜追击可用且冷却为0
+        # 如果目标在近战范围、乘胜追击可用且冷却结束
         # => 施放乘胜追击
         if ctx.target_in_melee_range and ctx.spell_usable_victory_rush and ctx.spell_cd_victory_rush == 0:
             return Cast("乘胜追击")
-        # 如果 目标在近战范围，且最高已学复仇usable为真且复仇冷却为0
+        # 如果目标在近战范围、复仇可用且冷却结束
         # => 施放复仇
-        if ctx.target_in_melee_range and (ctx.spell_usable_revenge and ctx.spell_cd_revenge == 0):
+        if ctx.target_in_melee_range and ctx.spell_usable_revenge and ctx.spell_cd_revenge == 0:
             return Cast("复仇")
-        # 如果 非练级模式，且目标在近战范围，且破甲层数≤2或剩余≤5秒，且怒气≥配置破甲成本
+        # 如果目标在近战范围且破甲可用，层数 <= 2 或剩余 ≤5 秒
         # => 施放破甲攻击
-        if not ctx.leveling_enabled and ctx.target_in_melee_range and ((ctx.target_sunder_armor_stacks <= 2 or ctx.target_sunder_armor_remaining <= 5) and rage >= ctx.sunder_rage_cost):
+        if (ctx.target_in_melee_range and ctx.spell_usable_sunder_armor
+                and (ctx.target_sunder_armor_stacks <= 2 or ctx.target_sunder_armor_remaining <= 5)):
             return Cast("破甲攻击")
-        # 如果 非练级模式，且目标在近战范围，且目标雷霆剩余≤1秒且怒气≥16
+        # 如果目标在近战范围、雷霆剩余 ≤1 秒且技能可用
         # => 施放雷霆一击
-        if not ctx.leveling_enabled and ctx.target_in_melee_range and (ctx.target_thunder_clap_remaining <= 1 and rage >= 16):
+        if ctx.target_in_melee_range and ctx.target_thunder_clap_remaining <= 1 and ctx.spell_usable_thunder_clap:
             return Cast("雷霆一击")
-        # 如果 自身战斗怒吼剩余≤5秒且怒气≥10；不要求近战射程
+        # 如果自身战斗怒吼剩余 ≤5 秒且技能可用
         # => 施放战斗怒吼
-        if ctx.player_battle_shout_remaining <= 5 and rage >= 10:
+        if ctx.player_battle_shout_remaining <= 5 and ctx.spell_usable_battle_shout:
             return Cast("战斗怒吼")
-        # 如果 非练级模式，且目标在近战范围，且目标挫志剩余≤1秒且怒气≥10
+        # 如果目标在近战范围、挫志剩余 ≤1 秒且技能可用
         # => 施放挫志怒吼
-        if not ctx.leveling_enabled and ctx.target_in_melee_range and (ctx.target_demoralizing_shout_remaining <= 1 and rage >= 10):
+        if ctx.target_in_melee_range and ctx.target_demoralizing_shout_remaining <= 1 and ctx.spell_usable_demoralizing_shout:
             return Cast("挫志怒吼")
-        # 如果 非练级模式，且目标在近战范围，且破甲层数<5或剩余≤5秒，且怒气≥配置破甲成本
+        # 如果目标在近战范围且破甲可用，层数 < 5 或剩余 ≤5 秒
         # => 施放破甲攻击
-        if not ctx.leveling_enabled and ctx.target_in_melee_range and ((ctx.target_sunder_armor_stacks < 5 or ctx.target_sunder_armor_remaining <= 5) and rage >= ctx.sunder_rage_cost):
+        if (ctx.target_in_melee_range and ctx.spell_usable_sunder_armor
+                and (ctx.target_sunder_armor_stacks < 5 or ctx.target_sunder_armor_remaining <= 5)):
             return Cast("破甲攻击")
-        # 如果 目标在近战范围，且练级模式下目标无自身撕裂（普通模式为剩余≤1秒）、怒气≥20、目标类型不是0/4/9且撕裂开启
+        # 如果撕裂已开启且可用，目标在近战范围、类型允许且自身撕裂剩余 ≤1 秒
         # => 施放撕裂
-        if ctx.target_in_melee_range and ((not ctx.target_has_debuff_rend if ctx.leveling_enabled else ctx.target_rend_remaining <= 1) and rage >= 20 and ctx.target_creature_type not in (0, 4, 9) and ctx.rend_enabled):
+        if (ctx.target_in_melee_range and ctx.rend_enabled and ctx.spell_usable_rend
+                and ctx.target_creature_type not in (0, 4, 9) and ctx.target_rend_remaining <= 1):
             return Cast("撕裂")
-        # 如果 非练级模式，且目标在近战范围，且怒气≥45
-        # => 施放破甲攻击
-        if not ctx.leveling_enabled and ctx.target_in_melee_range and (rage >= 45):
-            return Cast("破甲攻击")
-        # 如果 目标在近战范围，且怒气≥35
-        # => 施放英勇打击
-        if ctx.target_in_melee_range and (rage >= 35):
-            return Cast("英勇打击")
+        # 近战泄怒：两技能均可用时优先组合，否则尝试高怒气雷霆。
+        if ctx.target_in_melee_range:
+            if ctx.spell_usable_heroic_strike and ctx.spell_usable_sunder_armor:
+                if rage >= 60:
+                    return Cast("破甲英勇打击")
+                if rage >= 40:
+                    return Cast("英勇打击")
+            elif rage >= 60 and ctx.spell_usable_thunder_clap:
+                return Cast("雷霆一击")
         return None
 
     def aoe_rotation(self, ctx: Context, rage: float) -> Cast | None:
-        # 如果 非练级模式，且目标在近战范围，且目标雷霆剩余≤1秒且怒气≥16
+        # 如果目标在近战范围、雷霆剩余 ≤1 秒且技能可用
         # => 施放雷霆一击
-        if not ctx.leveling_enabled and ctx.target_in_melee_range and (ctx.target_thunder_clap_remaining <= 1 and rage >= 16):
+        if ctx.target_in_melee_range and ctx.target_thunder_clap_remaining <= 1 and ctx.spell_usable_thunder_clap:
             return Cast("雷霆一击")
-        # 如果 目标在近战范围，且盾牌格挡冷却为0、怒气≥10且自身无盾牌格挡
+        # 如果目标在近战范围、盾牌格挡可用且冷却结束，自身无格挡
         # => 施放盾牌格挡
-        if ctx.target_in_melee_range and (ctx.spell_cd_shield_block == 0 and rage >= 10 and not ctx.player_has_buff_shield_block):
+        if ctx.target_in_melee_range and ctx.spell_usable_shield_block and ctx.spell_cd_shield_block == 0 and not ctx.player_has_buff_shield_block:
             return Cast("盾牌格挡")
-        # 如果 当前目标在近战范围、乘胜追击可用且冷却为0
+        # 如果目标在近战范围、乘胜追击可用且冷却结束
         # => 施放乘胜追击
         if ctx.target_in_melee_range and ctx.spell_usable_victory_rush and ctx.spell_cd_victory_rush == 0:
             return Cast("乘胜追击")
-        # 如果 目标在近战范围，且最高已学复仇usable为真且复仇冷却为0
+        # 如果目标在近战范围、复仇可用且冷却结束
         # => 施放复仇
-        if ctx.target_in_melee_range and (ctx.spell_usable_revenge and ctx.spell_cd_revenge == 0):
+        if ctx.target_in_melee_range and ctx.spell_usable_revenge and ctx.spell_cd_revenge == 0:
             return Cast("复仇")
-        # 如果 自身战斗怒吼剩余≤5秒且怒气≥20；不要求近战射程
+        # 如果自身战斗怒吼剩余 ≤5 秒且技能可用
         # => 施放战斗怒吼
-        if ctx.player_battle_shout_remaining <= 5 and rage >= 20:
+        if ctx.player_battle_shout_remaining <= 5 and ctx.spell_usable_battle_shout:
             return Cast("战斗怒吼")
-        # 如果 非练级模式，且目标在近战范围，且目标挫志剩余≤1秒且怒气≥10
+        # 如果目标在近战范围、挫志剩余 ≤1 秒且技能可用
         # => 施放挫志怒吼
-        if not ctx.leveling_enabled and ctx.target_in_melee_range and (ctx.target_demoralizing_shout_remaining <= 1 and rage >= 10):
+        if ctx.target_in_melee_range and ctx.target_demoralizing_shout_remaining <= 1 and ctx.spell_usable_demoralizing_shout:
             return Cast("挫志怒吼")
-        # 如果 非练级模式，且目标在近战范围，且破甲层数≤2或剩余≤5秒，且怒气≥配置破甲成本
+        # 如果目标在近战范围且破甲可用，层数 <= 2 或剩余 ≤5 秒
         # => 施放破甲攻击
-        if not ctx.leveling_enabled and ctx.target_in_melee_range and ((ctx.target_sunder_armor_stacks <= 2 or ctx.target_sunder_armor_remaining <= 5) and rage >= ctx.sunder_rage_cost):
+        if (ctx.target_in_melee_range and ctx.spell_usable_sunder_armor
+                and (ctx.target_sunder_armor_stacks <= 2 or ctx.target_sunder_armor_remaining <= 5)):
             return Cast("破甲攻击")
-        # 如果 自身战斗怒吼剩余≤5秒且怒气≥20；不要求近战射程
-        # => 施放战斗怒吼
-        if ctx.player_battle_shout_remaining <= 5 and rage >= 10:
-            return Cast("战斗怒吼")
-        # 如果 非练级模式，且目标在近战范围，且目标挫志剩余≤1秒且怒气≥20
-        # => 施放挫志怒吼
-        if not ctx.leveling_enabled and ctx.target_in_melee_range and (ctx.target_demoralizing_shout_remaining <= 1 and rage >= 20):
-            return Cast("挫志怒吼")
-        # 如果 非练级模式，且目标在近战范围，且破甲层数<5或剩余≤5秒，且怒气≥配置破甲成本
+        # 如果目标在近战范围且破甲可用，层数 < 5 或剩余 ≤5 秒
         # => 施放破甲攻击
-        if not ctx.leveling_enabled and ctx.target_in_melee_range and ((ctx.target_sunder_armor_stacks < 5 or ctx.target_sunder_armor_remaining <= 5) and rage >= ctx.sunder_rage_cost):
+        if (ctx.target_in_melee_range and ctx.spell_usable_sunder_armor
+                and (ctx.target_sunder_armor_stacks < 5 or ctx.target_sunder_armor_remaining <= 5)):
             return Cast("破甲攻击")
-        # 如果 目标在近战范围，且练级模式下目标无自身撕裂（普通模式为剩余≤1秒）、怒气≥20、目标类型不是0/4/9且撕裂开启
+        # 如果撕裂已开启且可用，目标在近战范围、类型允许且自身撕裂剩余 ≤1 秒
         # => 施放撕裂
-        if ctx.target_in_melee_range and ((not ctx.target_has_debuff_rend if ctx.leveling_enabled else ctx.target_rend_remaining <= 1) and rage >= 20 and ctx.target_creature_type not in (0, 4, 9) and ctx.rend_enabled):
+        if (ctx.target_in_melee_range and ctx.rend_enabled and ctx.spell_usable_rend
+                and ctx.target_creature_type not in (0, 4, 9) and ctx.target_rend_remaining <= 1):
             return Cast("撕裂")
-        # 如果 目标在近战范围，且怒气≥45
-        # => 施放顺劈斩
-        if ctx.target_in_melee_range and (rage >= 45):
-            return Cast("顺劈斩")
+        # 近战泄怒：60 怒气优先组合；缺少雷霆时结束本轮。
+        if ctx.target_in_melee_range:
+            if rage >= 60:
+                if ctx.spell_usable_thunder_clap:
+                    if ctx.spell_usable_cleave:
+                        return Cast("雷霆顺劈斩")
+                    return Cast("雷霆一击")
+            elif rage >= 45 and ctx.spell_usable_cleave:
+                return Cast("顺劈斩")
+        return None
+
+    def leveling_rotation(self, ctx: Context, rage: float, aoe: bool) -> Cast | None:
+        # 如果目标在近战范围、盾牌格挡可用且冷却结束，自身无格挡
+        # => 施放盾牌格挡
+        if ctx.target_in_melee_range and ctx.spell_usable_shield_block and ctx.spell_cd_shield_block == 0 and not ctx.player_has_buff_shield_block:
+            return Cast("盾牌格挡")
+        # 如果目标在近战范围、乘胜追击可用且冷却结束
+        # => 施放乘胜追击
+        if ctx.target_in_melee_range and ctx.spell_usable_victory_rush and ctx.spell_cd_victory_rush == 0:
+            return Cast("乘胜追击")
+        # 如果目标在近战范围、复仇可用且冷却结束
+        # => 施放复仇
+        if ctx.target_in_melee_range and ctx.spell_usable_revenge and ctx.spell_cd_revenge == 0:
+            return Cast("复仇")
+        # 如果自身战斗怒吼剩余 ≤5 秒且技能可用
+        # => 施放战斗怒吼
+        if ctx.player_battle_shout_remaining <= 5 and ctx.spell_usable_battle_shout:
+            return Cast("战斗怒吼")
+        # 如果撕裂已开启且可用，目标在近战范围、类型允许且没有自身撕裂
+        # => 施放撕裂
+        if (ctx.target_in_melee_range and ctx.rend_enabled and ctx.spell_usable_rend
+                and ctx.target_creature_type not in (0, 4, 9) and not ctx.target_has_debuff_rend):
+            return Cast("撕裂")
+        # 练级泄怒只按当前模式使用顺劈或英勇。
+        if ctx.target_in_melee_range:
+            if aoe and rage >= 45 and ctx.spell_usable_cleave:
+                return Cast("顺劈斩")
+            if not aoe and rage >= 35 and ctx.spell_usable_heroic_strike:
+                return Cast("英勇打击")
         return None
