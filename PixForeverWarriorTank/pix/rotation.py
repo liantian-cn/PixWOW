@@ -98,9 +98,9 @@ class Rotation:
         # => 切换防御姿态，本轮结束
         if ctx.player_stance != 18:
             return Cast("防御姿态")
-        # 如果 强制AOE，或自动模式且可观察近战敌人数严格大于2
+        # 如果 强制AOE，或自动模式且可观察近战敌人数至少为2
         # => 执行AOE；仅单体及其他情况执行单体
-        aoe = ctx.attack_mode == 20 or (ctx.attack_mode == 0 and ctx.player_enemies_count > 2)
+        aoe = ctx.attack_mode == 20 or (ctx.attack_mode == 0 and ctx.player_enemies_count >= 2)
         # 如果练级模式开启
         # => 执行独立练级循环
         if ctx.leveling_enabled:
