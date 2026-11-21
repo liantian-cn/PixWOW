@@ -47,6 +47,34 @@ class Context:
         return self.readBooleanCell(49)
 
     @property
+    def spell_usable_rend(self) -> bool:
+        return self.readBooleanCell(50)
+
+    @property
+    def spell_usable_heroic_strike(self) -> bool:
+        return self.readBooleanCell(51)
+
+    @property
+    def spell_usable_cleave(self) -> bool:
+        return self.readBooleanCell(52)
+
+    @property
+    def spell_usable_shield_block(self) -> bool:
+        return self.readBooleanCell(53)
+
+    @property
+    def spell_usable_thunder_clap(self) -> bool:
+        return self.readBooleanCell(54)
+
+    @property
+    def spell_usable_battle_shout(self) -> bool:
+        return self.readBooleanCell(55)
+
+    @property
+    def spell_usable_demoralizing_shout(self) -> bool:
+        return self.readBooleanCell(56)
+
+    @property
     def spell_cd_revenge(self) -> float:
         return self.readSpellCDCell(45)
 
@@ -155,8 +183,8 @@ class Context:
         return int(self.readNumberCell(25) + 0.5)
 
     @property
-    def sunder_rage_cost(self) -> int:
-        return int(self.readNumberCell(26) + 0.5)
+    def spell_usable_sunder_armor(self) -> bool:
+        return self.readBooleanCell(26)
 
     @property
     def rend_enabled(self) -> bool:

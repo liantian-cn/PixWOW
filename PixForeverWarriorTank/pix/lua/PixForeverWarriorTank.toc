@@ -12,6 +12,7 @@ core\command.lua
 core\panel.lua
 ui\background.lua
 ui\cell.lua
+ui\spellusable.lua
 ui\valuebar.lua
 ui\icontile.lua
 ui\mask.lua
@@ -40,7 +41,7 @@ cells\022_focus_cast_progress.lua
 cells\023_focus_in_melee_range.lua
 cells\024_power_rage_ratio.lua
 cells\025_power_rage_max.lua
-cells\026_sunder_rage_cost.lua
+cells\026_spell_usable_sunder_armor.lua
 cells\028_attack_mode.lua
 cells\027_rend_enabled.lua
 cells\029_target_interrupt_enabled.lua
@@ -69,3 +70,10 @@ cells\046_leveling_enabled.lua
 cells\047_target_has_debuff_rend.lua
 cells\048_spell_cd_victory_rush.lua
 cells\049_spell_usable_victory_rush.lua
+cells\050_spell_usable_rend.lua
+cells\051_spell_usable_heroic_strike.lua
+cells\052_spell_usable_cleave.lua
+cells\053_spell_usable_shield_block.lua
+cells\054_spell_usable_thunder_clap.lua
+cells\055_spell_usable_battle_shout.lua
+cells\056_spell_usable_demoralizing_shout.lua
