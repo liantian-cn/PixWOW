@@ -31,7 +31,7 @@ end
 
 insert(ConfigRows, {
     type = "combo", name = "使用撕裂",
-    tooltip = "允许对非机械、非元素且类型已知的目标维护自身撕裂。",
+    tooltip = "允许对类型已知且不属于机械、元素或亡灵的目标维护自身撕裂。",
     bind_config = config, default_value = true,
     options = { { k = false, v = "否" }, { k = true, v = "是" } },
 })

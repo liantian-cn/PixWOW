@@ -157,7 +157,7 @@ class Rotation:
         # 如果撕裂已开启且可用，目标在近战范围、类型允许且自身撕裂剩余 ≤1 秒
         # => 施放撕裂
         if (ctx.target_in_melee_range and ctx.rend_enabled and ctx.spell_usable_rend
-                and ctx.target_creature_type not in (0, 4, 9) and ctx.target_rend_remaining <= 1):
+                and ctx.target_creature_type not in (0, 4, 6, 9) and ctx.target_rend_remaining <= 1):
             return Cast("撕裂")
         # 近战泄怒：两技能均可用时优先组合，否则尝试高怒气雷霆。
         # 如果目标在近战范围
@@ -218,7 +218,7 @@ class Rotation:
         # 如果撕裂已开启且可用，目标在近战范围、类型允许且自身撕裂剩余 ≤1 秒
         # => 施放撕裂
         if (ctx.target_in_melee_range and ctx.rend_enabled and ctx.spell_usable_rend
-                and ctx.target_creature_type not in (0, 4, 9) and ctx.target_rend_remaining <= 1):
+                and ctx.target_creature_type not in (0, 4, 6, 9) and ctx.target_rend_remaining <= 1):
             return Cast("撕裂")
         # 近战泄怒：60 怒气优先组合；缺少雷霆时结束本轮。
         # 如果目标在近战范围
@@ -261,7 +261,7 @@ class Rotation:
         # 如果撕裂已开启且可用，目标在近战范围、类型允许且没有自身撕裂
         # => 施放撕裂
         if (ctx.target_in_melee_range and ctx.rend_enabled and ctx.spell_usable_rend
-                and ctx.target_creature_type not in (0, 4, 9) and not ctx.target_has_debuff_rend):
+                and ctx.target_creature_type not in (0, 4, 6, 9) and not ctx.target_has_debuff_rend):
             return Cast("撕裂")
         # 练级泄怒只按当前模式使用顺劈或英勇。
         # 如果目标在近战范围
