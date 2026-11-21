@@ -18,5 +18,7 @@
 | `RSHIFT-NUMPAD1` | 雷霆一击 | `/cast 雷霆一击` |
 | `RSHIFT-NUMPAD2` | 顺劈斩 | `/startattack\n/cast 顺劈斩` |
 | `RSHIFT-NUMPAD3` | 乘胜追击 | `/startattack\n/cast 乘胜追击` |
+| `RSHIFT-NUMPAD4` | 破甲英勇打击 | `/startattack\n/cast 英勇打击\n/cast 破甲攻击` |
+| `RSHIFT-NUMPAD5` | 雷霆顺劈斩 | `/startattack\n/cast 顺劈斩\n/cast 雷霆一击` |
 
 普通输出使用当前目标；焦点只用于优先盾击，不切目标、不自动设置焦点。宏中的startattack按用户原文保留。

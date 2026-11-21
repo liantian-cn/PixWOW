@@ -1,6 +1,6 @@
 # PixForeverWarriorTank 像素布局
 
-普通格001–049连续占用，基板204×12物理像素；IconTile保持旧项目的槽位含义。
+普通格001–056连续占用，基板232×12物理像素；IconTile保持旧项目的槽位含义。
 
 ## 编码约定
 
@@ -37,7 +37,7 @@
 | 023 | `focus_in_melee_range` | bool | 最高已学等级破甲（11597,11596,8380,7405,7386）对焦点的射程 |
 | 024 | `power_rage_ratio` | ratio | 怒气比例0–1；rotation乘025配置上限 |
 | 025 | `power_rage_max` | int | 默认100，100–130，步进5 |
-| 026 | `sunder_rage_cost` | int | 默认15，12–15，步进1 |
+| 026 | `spell_usable_sunder_armor` | bool | 最高已学等级破甲攻击可用 |
 | 027 | `rend_enabled` | bool | 默认开启；跨脱战与重载保存；图标132155/132363 |
 | 028 | `attack_mode` | int | 0自动、10单体、20AOE；脱战和重载回0 |
 | 029 | `target_interrupt_enabled` | bool | 默认开启，保存 |
@@ -57,11 +57,17 @@
 | 043 | `target_rend_remaining` | duration | 11574,11573,11572,6548,6547,6546,772；原生光环多ID筛选；目标仅自身撕裂 |
 | 044 | `in_burst` | bool | 爆发窗口中为白色，否则黑色；每0.1秒刷新；当前循环不使用 |
 | 045 | `spell_cd_revenge` | cd | 25288,11601,11600,7379,6574,6572；最高已学等级冷却，忽略GCD；缺失不算就绪 |
-
 | 046 | `leveling_enabled` | bool | 练级模式，默认关，持久保存；面板设置，无icon |
 | 047 | `target_has_debuff_rend` | bool | 目标自身来源撕裂存在；ID同043；原生光环绑定 |
 | 048 | `spell_cd_victory_rush` | cd | 乘胜追击（402927）冷却，同045 |
 | 049 | `spell_usable_victory_rush` | bool | 乘胜追击（402927）当前可用 |
+| 050 | `spell_usable_rend` | bool | 最高已学等级撕裂可用 |
+| 051 | `spell_usable_heroic_strike` | bool | 最高已学等级英勇打击可用 |
+| 052 | `spell_usable_cleave` | bool | 最高已学等级顺劈斩可用 |
+| 053 | `spell_usable_shield_block` | bool | 最高已学等级盾牌格挡可用 |
+| 054 | `spell_usable_thunder_clap` | bool | 最高已学等级雷霆一击可用 |
+| 055 | `spell_usable_battle_shout` | bool | 最高已学等级战斗怒吼可用 |
+| 056 | `spell_usable_demoralizing_shout` | bool | 最高已学等级挫志怒吼可用 |
 
 ## IconTile
 
