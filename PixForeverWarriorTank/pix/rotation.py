@@ -101,10 +101,16 @@ class Rotation:
         # 如果 强制AOE，或自动模式且可观察近战敌人数严格大于2
         # => 执行AOE；仅单体及其他情况执行单体
         aoe = ctx.attack_mode == 20 or (ctx.attack_mode == 0 and ctx.player_enemies_count > 2)
+        # 如果练级模式开启
+        # => 执行独立练级循环
         if ctx.leveling_enabled:
             result = self.leveling_rotation(ctx, rage, aoe)
+        # 如果选择普通 AOE
+        # => 执行 AOE 循环
         elif aoe:
             result = self.aoe_rotation(ctx, rage)
+        # 如果选择普通单体
+        # => 执行单体循环
         else:
             result = self.single_target_rotation(ctx, rage)
         # 如果 输出分支命中
@@ -154,12 +160,22 @@ class Rotation:
                 and ctx.target_creature_type not in (0, 4, 9) and ctx.target_rend_remaining <= 1):
             return Cast("撕裂")
         # 近战泄怒：两技能均可用时优先组合，否则尝试高怒气雷霆。
+        # 如果目标在近战范围
+        # => 检查泄怒条件
         if ctx.target_in_melee_range:
+            # 如果英勇与破甲均可用
+            # => 按怒气选择组合宏或英勇
             if ctx.spell_usable_heroic_strike and ctx.spell_usable_sunder_armor:
+                # 如果怒气达到 60
+                # => 进入高怒气分支
                 if rage >= 60:
                     return Cast("破甲英勇打击")
+                # 如果怒气达到 40
+                # => 施放英勇
                 if rage >= 40:
                     return Cast("英勇打击")
+            # 如果英勇或破甲不可用、怒气达到 60 且雷霆可用
+            # => 施放雷霆
             elif rage >= 60 and ctx.spell_usable_thunder_clap:
                 return Cast("雷霆一击")
         return None
@@ -205,12 +221,22 @@ class Rotation:
                 and ctx.target_creature_type not in (0, 4, 9) and ctx.target_rend_remaining <= 1):
             return Cast("撕裂")
         # 近战泄怒：60 怒气优先组合；缺少雷霆时结束本轮。
+        # 如果目标在近战范围
+        # => 检查泄怒条件
         if ctx.target_in_melee_range:
+            # 如果怒气达到 60
+            # => 进入高怒气分支
             if rage >= 60:
+                # 如果雷霆可用
+                # => 按顺劈可用性选择组合宏或雷霆
                 if ctx.spell_usable_thunder_clap:
+                    # 如果顺劈可用
+                    # => 使用雷霆顺劈宏
                     if ctx.spell_usable_cleave:
                         return Cast("雷霆顺劈斩")
                     return Cast("雷霆一击")
+            # 如果怒气达到 45 且不足 60、顺劈可用
+            # => 使用顺劈
             elif rage >= 45 and ctx.spell_usable_cleave:
                 return Cast("顺劈斩")
         return None
@@ -238,9 +264,15 @@ class Rotation:
                 and ctx.target_creature_type not in (0, 4, 9) and not ctx.target_has_debuff_rend):
             return Cast("撕裂")
         # 练级泄怒只按当前模式使用顺劈或英勇。
+        # 如果目标在近战范围
+        # => 检查泄怒条件
         if ctx.target_in_melee_range:
+            # 如果练级 AOE、怒气达到 45 且顺劈可用
+            # => 使用顺劈
             if aoe and rage >= 45 and ctx.spell_usable_cleave:
                 return Cast("顺劈斩")
+            # 如果练级单体、怒气达到 35 且英勇可用
+            # => 使用英勇
             if not aoe and rage >= 35 and ctx.spell_usable_heroic_strike:
                 return Cast("英勇打击")
         return None
