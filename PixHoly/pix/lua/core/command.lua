@@ -13,9 +13,6 @@ local min = math.min              -- 取较小值，将爆发剩余秒数上限�
 local SlashCmdList = SlashCmdList -- 注册插件聊天命令处理函数
 
 
-addonTable.ENABLE = not addonTable.RELOAD_REQUIRED -- 待重载时保持关闭
-
-
 addonTable.BurstTime = GetTime() + 60                          -- 初始化共享爆发截止时间，默认从加载时起持续 60 秒
 addonTable.InBurst = function()                                -- 供其他文件查询当前是否处于爆发期
     return addonTable.BurstTime > GetTime()                    -- 截止时间晚于当前时间时仍处于爆发期
@@ -67,8 +64,8 @@ function CommandHandler:Dispatch(command)
     handler(self, msg)
 end
 
--- 只有匹配当前专精的插件注册统一命令，避免多个 Pix 插件抢占。
-if not addonTable.RELOAD_REQUIRED then
+-- 职业与专精匹配后注册统一命令，避免多个 Pix 插件抢占。
+function addonTable.RegisterCommands()
     SLASH_PixHoly1 = "/pix"
     SlashCmdList.PixHoly = function(command)
         CommandHandler:Dispatch(command)

@@ -1,5 +1,4 @@
 local addonName, addonTable = ...
-if addonTable.RELOAD_REQUIRED then return end
 local macroList = {
     { title = "reloadUI", key = "CTRL-F12", text = "/reload" },
     { title = "荣耀圣令_player", key = "RCTRL-NUMPAD1", text = "/cast [known:156322,@player,help,nodead] 永恒之火; [@player,help,nodead] 荣耀圣令" },
@@ -54,12 +53,14 @@ local macroList = {
     { title = "停止施法", key = "RALT-F8", text = "/stopcasting" },
 }
 local logging = addonTable.logging
-for _, macro in ipairs(macroList) do
-    local buttonName = addonName .. "Button" .. macro.title
-    local frame = CreateFrame("Button", buttonName, UIParent, "SecureActionButtonTemplate")
-    frame:SetAttribute("type", "macro")
-    frame:SetAttribute("macrotext", macro.text)
-    frame:RegisterForClicks("AnyDown", "AnyUp")
-    SetOverrideBindingClick(frame, true, macro.key, buttonName)
-    logging("bind " .. macro.key .. " > " .. macro.text)
+function addonTable.BindMacros()
+    for _, macro in ipairs(macroList) do
+        local buttonName = addonName .. "Button" .. macro.title
+        local frame = CreateFrame("Button", buttonName, UIParent, "SecureActionButtonTemplate")
+        frame:SetAttribute("type", "macro")
+        frame:SetAttribute("macrotext", macro.text)
+        frame:RegisterForClicks("AnyDown", "AnyUp")
+        SetOverrideBindingClick(frame, true, macro.key, buttonName)
+        logging("bind " .. macro.key .. " > " .. macro.text)
+    end
 end

@@ -4,9 +4,6 @@ local CreateFrame = CreateFrame
 local SetOverrideBindingClick = SetOverrideBindingClick
 local logging = addonTable.logging
 
--- 复用 base.lua 的检查结果，不为待重载插件绑定技能宏。
-if addonTable.RELOAD_REQUIRED then return end
-
 local macroList = {}
 insert(macroList, { title = "reloadUI", key = "CTRL-F12", text = "/reload" })
 insert(macroList, { title = "target倒刺射击", key = "RCTRL-NUMPAD1", text = "/cast [@target,harm,nodead] 倒刺射击\n/cast !自动射击" })
@@ -44,12 +41,14 @@ insert(macroList, { title = "target宁神射击", key = "RCTRL-F10", text = "/ca
 insert(macroList, { title = "focus宁神射击", key = "RCTRL-F11", text = "/cast [@focus,harm,nodead] 宁神射击" })
 insert(macroList, { title = "假死", key = "RCTRL-F12", text = "/cast 假死" })
 
-for _, macro in ipairs(macroList) do
-    local buttonName = addonName .. "Button" .. macro.title
-    local frame = CreateFrame("Button", buttonName, UIParent, "SecureActionButtonTemplate")
-    frame:SetAttribute("type", "macro")
-    frame:SetAttribute("macrotext", macro.text)
-    frame:RegisterForClicks("AnyDown", "AnyUp")
-    SetOverrideBindingClick(frame, true, macro.key, buttonName)
-    logging("bind " .. macro.key .. " > " .. macro.text)
+function addonTable.BindMacros()
+    for _, macro in ipairs(macroList) do
+        local buttonName = addonName .. "Button" .. macro.title
+        local frame = CreateFrame("Button", buttonName, UIParent, "SecureActionButtonTemplate")
+        frame:SetAttribute("type", "macro")
+        frame:SetAttribute("macrotext", macro.text)
+        frame:RegisterForClicks("AnyDown", "AnyUp")
+        SetOverrideBindingClick(frame, true, macro.key, buttonName)
+        logging("bind " .. macro.key .. " > " .. macro.text)
+    end
 end

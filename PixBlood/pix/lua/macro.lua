@@ -4,9 +4,6 @@ local CreateFrame = CreateFrame
 local SetOverrideBindingClick = SetOverrideBindingClick
 local logging = addonTable.logging
 
--- 复用 base.lua 的检查结果，不为待重载插件绑定技能宏。
-if addonTable.RELOAD_REQUIRED then return end
-
 local pairs = pairs
 
 local macroList = {}
@@ -50,12 +47,14 @@ insert(macroList, { title = "13号饰品", key = "RSHIFT-NUMPAD8", text = "/use 
 -- insert(macroList, { title = "focus符文刃舞", key = "SHIFT-NUMPAD9", text = "/cast [@focus] 符文刃舞" })
 
 
-for _, macro in pairs(macroList) do
-    local buttonName = addonName .. "Button" .. macro.title
-    local frame = CreateFrame("Button", buttonName, UIParent, "SecureActionButtonTemplate")
-    frame:SetAttribute("type", "macro")
-    frame:SetAttribute("macrotext", macro.text)
-    frame:RegisterForClicks("AnyDown", "AnyUp")
-    SetOverrideBindingClick(frame, true, macro.key, buttonName)
-    logging("bind " .. macro.key .. " > " .. macro.text)
+function addonTable.BindMacros()
+    for _, macro in pairs(macroList) do
+        local buttonName = addonName .. "Button" .. macro.title
+        local frame = CreateFrame("Button", buttonName, UIParent, "SecureActionButtonTemplate")
+        frame:SetAttribute("type", "macro")
+        frame:SetAttribute("macrotext", macro.text)
+        frame:RegisterForClicks("AnyDown", "AnyUp")
+        SetOverrideBindingClick(frame, true, macro.key, buttonName)
+        logging("bind " .. macro.key .. " > " .. macro.text)
+    end
 end

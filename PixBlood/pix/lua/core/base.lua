@@ -9,11 +9,10 @@ local StaticPopup_Show = StaticPopup_Show
 local ReloadUI = ReloadUI
 local DisableAddOn = C_AddOns.DisableAddOn
 
-local _, classFilename = UnitClass("player")
-local baselineSpecialization = GetSpecialization()
 local prompted = false
 local popupName = addonName .. "_SPECIALIZATION_RELOAD"
 addonTable.RELOAD_REQUIRED = false
+addonTable.ENABLE = false
 
 StaticPopupDialogs[popupName] = {
     text = addonName .. "：%s",
@@ -36,22 +35,27 @@ local function RequireReload(message)
     end
 end
 
-if classFilename ~= "DEATHKNIGHT" or baselineSpecialization ~= 1 then
-    DisableAddOn(addonName)
-    RequireReload("当前职业或专精不匹配，插件已禁用，请重载界面。")
-end
+local function CheckInitialCompatibility()
+    local _, classFilename = UnitClass("player")
+    local baselineSpecialization = GetSpecialization()
 
-local specializationFrame = CreateFrame("Frame")
-specializationFrame:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
-specializationFrame:SetScript("OnEvent", function()
-    local specialization = GetSpecialization()
-    if specialization ~= baselineSpecialization then
-        if classFilename ~= "DEATHKNIGHT" or specialization ~= 1 then
-            DisableAddOn(addonName)
-        end
-        RequireReload("专精已切换，请重载界面以加载对应循环。")
+    if classFilename ~= "DEATHKNIGHT" or baselineSpecialization ~= 1 then
+        DisableAddOn(addonName)
+        RequireReload("当前职业或专精不匹配，插件已禁用，请重载界面。")
     end
-end)
+
+    local specializationFrame = CreateFrame("Frame")
+    specializationFrame:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
+    specializationFrame:SetScript("OnEvent", function()
+        local specialization = GetSpecialization()
+        if specialization ~= baselineSpecialization then
+            if classFilename ~= "DEATHKNIGHT" or specialization ~= 1 then
+                DisableAddOn(addonName)
+            end
+            RequireReload("专精已切换，请重载界面以加载对应循环。")
+        end
+    end)
+end
 
 -- 即使不匹配，也保留后续 Lua 文件依赖的共享对象初始化。
 
@@ -114,6 +118,13 @@ addonTable.GetUIScaleFactor = GetUIScaleFactor
 addonTable.UIInitFuncs      = {}                     -- UI初始化函数表
 
 After(0, function()                                  -- 延后执行，供其他运行时文件先注册 UI 初始化函数
+    CheckInitialCompatibility()
+    if not addonTable.RELOAD_REQUIRED then
+        addonTable.BindMacros()
+        addonTable.RegisterCommands()
+        addonTable.ENABLE = true
+    end
+
     for _, func in ipairs(addonTable.UIInitFuncs) do -- 执行时读取共享表并按注册顺序遍历
         func()                                       -- 创建该回调负责的界面组件
     end

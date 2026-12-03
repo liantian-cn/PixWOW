@@ -13,7 +13,9 @@ uv sync --locked
 uv run --locked --directory PixForeverWarriorTank pythonw -m pix
 ```
 
-点击拷贝插件，将pix/lua安装至Interface/AddOns/PixForeverWarriorTank，执行/reload，再启动截图和循环。程序需要管理员权限，目标进程wow.exe。TOC为120100，参考API源码12.1.0.69933；实际Forever客户端需验证。插件会按旧项目设置UI缩放、抗锯齿及相关CVar，并覆盖技能绑定。
+点击拷贝插件，将pix/lua安装至Interface/AddOns/PixForeverWarriorTank，执行/reload，再启动截图和循环。程序需要管理员权限，目标进程wow.exe。TOC为120100，参考API源码12.1.0.69933；实际Forever客户端需验证。插件会按旧项目设置UI缩放、抗锯齿及相关CVar。
+
+插件在加载后的下一帧检查是否为战士。检查通过前保持关闭，通过后才覆盖技能宏键位、注册 `/pix` 并启用循环；不匹配时禁用自身并提示重载。
 
 ## 配置与操作
 
