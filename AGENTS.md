@@ -76,22 +76,21 @@ Install each application's `pix/lua/` into `Interface/AddOns/<application name>/
 
 ## Development & Validation Commands
 
-Use Windows, Python 3.13, PySide6, and uv. The root `pyproject.toml`, `uv.lock`, `.python-version`, and `.venv` are shared. Maintain dependencies at the repository root; do not add child project manifests or virtual environments.
+Use Windows x64 CPython 3.13 installed in `C:\python`. All six applications use its shared packages. Maintain direct runtime, checking and build dependencies only in the root `requirements.txt`.
 
 From the repository root, replacing `PixBlood` with the selected application:
 
 ```powershell
-uv sync --locked
-uv run --locked --directory PixBlood pythonw -m pix
-uv run --locked --directory PixBlood python -m pix.test_captura
-uv run --locked pyright PixBlood/pix
-uv run --locked --directory PixBlood python -m compileall -q pix
+C:\python\python.exe -m pip install -r requirements.txt
+C:\python\python.exe -m pip check
+C:\python\python.exe -m pyright PixBlood/pix
+C:\python\python.exe -m compileall -q PixBlood/pix
 git diff --check
 ```
 
-Run the GUI or capture diagnostic only when the task calls for it. For static validation, use Pyright and syntax checks without starting the application. Each application's working directory selects its own `pix`; never combine the five packages on one import path. Pyright's root configuration defines a separate execution environment for each application. In an application directory, `uv run pyright pix` and `uv run python -m compileall pix` use the shared environment.
+Install packages only when needed. For static validation, use Pyright and syntax checks without starting the application. Run the GUI (`C:\python\pythonw.exe -m pix`) or capture diagnostic (`C:\python\python.exe -m pix.test_captura`) only when the task calls for it, from the selected application directory. Each working directory selects its own `pix`; never combine the six packages on one import path. The root `pyproject.toml` configures a separate Pyright execution environment for each application.
 
-No automated test framework, formatter, or linter is configured. Build all applications with root `build.ps1` or `uv run --no-project --python 3.13 build.py`. The root scripts discover direct child directories whose names start with case-sensitive `Pix` and contain `pix/__main__.py`; do not add child build scripts or a hardcoded project list. Builds use root locked runtime dependencies and Nuitka 4.2.2 in `build/.venv`, with isolated work and reports under `build/nuitka/<application name>/`. Distribute entire `dist/<application name>/` directories. Icons, assets, and Lua resources are optional; executable versions are not explicitly set. Failed projects retain their previous release while other builds continue; any failure produces a nonzero exit code. Building requires Windows x64 CPython 3.13 and Visual Studio C++ tools with a Windows SDK.
+No automated test framework, formatter, or linter is configured. Build all applications with root `build.ps1` or `C:\python\python.exe build.py`. The root scripts discover direct child directories whose names start with case-sensitive `Pix` and contain `pix/__main__.py`; do not add child build scripts or a hardcoded project list. Builds use the installed runtime dependencies and Nuitka, with isolated work and reports under `build/nuitka/<application name>/`. Distribute entire `dist/<application name>/` directories. Icons, assets, and Lua resources are optional; executable versions are not explicitly set. Failed projects retain their previous release while other builds continue; any failure produces a nonzero exit code. Building requires Windows x64 CPython 3.13 and Visual Studio C++ tools with a Windows SDK.
 
 ## Coding Style & Addon Validation
 

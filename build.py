@@ -1,12 +1,13 @@
-"""Build every root-level Pix*/pix/__main__.py application for Windows x64.
+r"""Build every root-level Pix*/pix/__main__.py application for Windows x64.
 
-Run: uv run --no-project --python 3.13 build.py
-Requires uv and Visual Studio C++ build tools with a Windows SDK.
+Run: C:\python\python.exe build.py
+Install requirements.txt and Visual Studio C++ build tools with a Windows SDK first.
 Distribute each entire dist/<project name>/ directory, not just its executable.
 """
 
 from __future__ import annotations
 
+from importlib.util import find_spec
 import os
 from pathlib import Path
 import shutil
@@ -16,7 +17,6 @@ import sys
 import xml.etree.ElementTree as ET
 
 
-NUITKA_VERSION = "4.2.2"
 ROOT = Path(__file__).resolve().parent
 BUILD_ERRORS = (OSError, RuntimeError, ValueError, subprocess.CalledProcessError, ET.ParseError)
 
@@ -52,23 +52,7 @@ def discover_projects(root: Path) -> list[Path]:
     )
 
 
-def prepare_environment(uv: str, build: Path) -> Path:
-    # Export once without changing the lock file or the development environment.
-    environment = checked_path(build / ".venv", build)
-    requirements = build / "requirements.txt"
-    run(uv, "export", "--locked", "--no-dev", "--no-emit-project", "--no-header", "--quiet",
-        "--output-file", requirements)
-    python = environment / "Scripts/python.exe"
-    if not python.is_file():
-        run(uv, "venv", "--python", sys.executable, environment)
-    run(python, "-c",
-        "import struct, sys; assert sys.version_info[:2] == (3, 13) and struct.calcsize('P') == 8")
-    run(uv, "pip", "install", "--python", python, "-r", requirements,
-        f"Nuitka=={NUITKA_VERSION}")
-    return python
-
-
-def build_project(project: Path, python: Path, build: Path, dist: Path) -> None:
+def build_project(project: Path, build: Path, dist: Path) -> None:
     name = project.name
     work_root = checked_path(build / "nuitka", build)
     work = checked_path(work_root / name, work_root)
@@ -94,7 +78,7 @@ def build_project(project: Path, python: Path, build: Path, dist: Path) -> None:
         resource_options.append(f"--windows-icon-from-ico={icon}")
 
     run(
-        python, "-m", "nuitka",
+        sys.executable, "-m", "nuitka",
         "--mode=standalone", "--msvc=latest", "--enable-plugin=pyside6",
         # Native package entry mode preserves __package__ and pix-relative __file__.
         "--python-flag=-m",
@@ -148,13 +132,15 @@ def build_project(project: Path, python: Path, build: Path, dist: Path) -> None:
 
 def main() -> int:
     if sys.platform != "win32" or sys.version_info[:2] != (3, 13) or struct.calcsize("P") != 8:
-        raise RuntimeError("Run with Windows x64 CPython 3.13: uv run --no-project --python 3.13 build.py")
-    uv = shutil.which("uv")
-    if uv is None:
-        raise RuntimeError("uv must be installed and available on PATH.")
-    for relative in ("pyproject.toml", "uv.lock"):
-        if not (ROOT / relative).is_file():
-            raise RuntimeError(f"Required root file is missing: {relative}")
+        raise RuntimeError(r"Run with Windows x64 CPython 3.13: C:\python\python.exe build.py")
+    modules = ("numpy", "cv2", "psutil", "PySide6", "xxhash", "nuitka")
+    missing = [name for name in modules if find_spec(name) is None]
+    if missing:
+        requirements = ROOT / "requirements.txt"
+        raise RuntimeError(
+            f"Missing modules: {', '.join(missing)}. "
+            f'Run "{sys.executable}" -m pip install -r "{requirements}"'
+        )
     projects = discover_projects(ROOT)
     if not projects:
         raise RuntimeError("No root-level Pix*/pix/__main__.py applications found.")
@@ -164,13 +150,12 @@ def main() -> int:
     dist = checked_path(ROOT / "dist", ROOT)
     for directory in (build, dist):
         directory.mkdir(parents=True, exist_ok=True)
-    python = prepare_environment(uv, build)
 
     results: list[tuple[str, str | None]] = []
     for project in projects:
         print(f"\n=== Building {project.name} ===", flush=True)
         try:
-            build_project(project, python, build, dist)
+            build_project(project, build, dist)
         except BUILD_ERRORS as error:
             results.append((project.name, str(error)))
             print(f"\nBuild failed: {project.name}: {error}", file=sys.stderr, flush=True)

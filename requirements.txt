@@ -1,0 +1,10 @@
+# 六个应用共用的运行依赖
+numpy==2.5.3
+opencv-python==5.0.0.93
+psutil==7.2.2
+PySide6==6.11.2
+xxhash==4.0.1
+
+# 静态检查与 Windows 打包
+pyright==1.1.414
+Nuitka==4.2.2

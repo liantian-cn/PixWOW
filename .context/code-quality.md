@@ -65,11 +65,11 @@ local eventFrame = CreateFrame("Frame")
 
 ## 验证
 
-只运行改动相关检查。普通修改不新增测试文件；排错先确定原因，必要时使用临时内存场景或一两个针对性回归案例。五项目包必须保持独立执行环境，不放在同一导入路径中。
+只运行改动相关检查。普通修改不新增测试文件；排错先确定原因，必要时使用临时内存场景或一两个针对性回归案例。六个应用共用解释器，各自的 `pix` 包不放在同一导入路径中。
 
 ```powershell
-uv run --locked pyright PixBlood/pix
-uv run --locked --directory PixBlood python -m compileall -q pix
+C:\python\python.exe -m pyright PixBlood/pix
+C:\python\python.exe -m compileall -q PixBlood/pix
 git diff --check
 ```
 

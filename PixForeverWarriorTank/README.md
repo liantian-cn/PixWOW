@@ -6,11 +6,12 @@ Windows、简体中文、WoW Forever模式防战像素循环，使用12.1 API及
 
 ## 运行
 
-从仓库根目录执行：
+从仓库根目录安装依赖，再进入本项目目录执行：
 
 ```powershell
-uv sync --locked
-uv run --locked --directory PixForeverWarriorTank pythonw -m pix
+C:\python\python.exe -m pip install -r requirements.txt
+cd PixForeverWarriorTank
+C:\python\pythonw.exe -m pix
 ```
 
 点击拷贝插件，将pix/lua安装至Interface/AddOns/PixForeverWarriorTank，执行/reload，再启动截图和循环。程序需要管理员权限，目标进程wow.exe。TOC为120100，参考API源码12.1.0.69933；实际Forever客户端需验证。插件会按旧项目设置UI缩放、抗锯齿及相关CVar。
@@ -28,9 +29,9 @@ uv run --locked --directory PixForeverWarriorTank pythonw -m pix
 
 ## 文档与验证
 
-[像素布局](.context/layout.md)、[键位宏](.context/keymap.md)、[循环规则](.context/rotation.md)、[配图来源](.context/banner.prompt.md)。运行Pyright和compileall检查本应用；游戏内需验证新布局、光环、姿态、类型及技能等级切换。
+[像素布局](.context/layout.md)、[键位宏](.context/keymap.md)、[循环规则](.context/rotation.md)、[配图来源](.context/banner.prompt.md)。运行`C:\python\python.exe -m pyright pix`和`C:\python\python.exe -m compileall -q pix`检查本应用；游戏内需验证新布局、光环、姿态、类型及技能等级切换。
 
-共用根目录Python 3.13、uv环境及build.ps1；构建自动发现本项目，产物为dist/PixForeverWarriorTank/，分发整个目录。许可证为GPLv3。
+共用根目录Python 3.13、requirements.txt及build.ps1；构建自动发现本项目，产物为dist/PixForeverWarriorTank/，分发整个目录。许可证为GPLv3。
 
 爆发状态预留：加载或重载时开启60秒窗口，`/pix burst`默认15秒，`/pix burst 30`设置30秒，`/pix burst 0`结束。脱战不重置，面板显示剩余时间（最多60秒），044格与`Context.in_burst`提供状态，当前防战循环不使用。更新后重新拷贝插件、`/reload`并重启桌面程序重新定位232×12布局。
 

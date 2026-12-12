@@ -13,12 +13,12 @@ Lua 在游戏内显示状态，Python 读取像素并按优先级发送技能键
 
 ## 快速开始
 
-需要 Python 3.13 和 uv。从 PixWOW 仓库根目录运行：
+需要系统级安装到 `C:\python` 的 Python 3.13。从 PixWOW 仓库根目录运行：
 
 ```powershell
-uv sync --locked
+C:\python\python.exe -m pip install -r requirements.txt
 cd PixBeastMastery
-uv run pythonw -m pix
+C:\python\pythonw.exe -m pix
 ```
 
 1. 启动游戏，等待桌面程序识别 `wow.exe`。
@@ -117,12 +117,12 @@ Lua 显示状态 → Capture 截图 → Matrix 解码 → Context 解析 → Rot
 在当前项目子目录执行：
 
 ```powershell
-uv run --locked pyright pix
-uv run --locked python -m compileall -q pix
+C:\python\python.exe -m pyright pix
+C:\python\python.exe -m compileall -q pix
 git diff --check
 ```
 
-需要截图诊断时运行 `uv run --locked python -m pix.test_captura`，只截图定位。
+需要截图诊断时运行 `C:\python\python.exe -m pix.test_captura`，只截图定位。
 
 ## 常见问题
 
@@ -132,7 +132,7 @@ git diff --check
 
 ## 共用环境与构建
 
-本项目共用 [PixWOW 根目录](../README.md) 的 Python 3.13、依赖、锁文件和 `.venv`。安装依赖在根目录运行 `uv sync --locked`；运行与检查命令在 `PixBeastMastery` 子目录执行，工作目录决定加载哪份 `pix`。
+本项目共用 [PixWOW 根目录](../README.md) 的 Python 3.13 与根 `requirements.txt`。安装依赖在根目录运行 `C:\python\python.exe -m pip install -r requirements.txt`；运行与检查命令在 `PixBeastMastery` 子目录执行，工作目录决定加载哪份 `pix`。
 
 在仓库根目录运行 `./build.ps1` 统一打包，产物位于根目录的 `dist/PixBeastMastery/`，分发时保留整个目录。构建要求与自动发现规则见[根目录构建说明](../README.md#构建全部项目)。
 

@@ -18,14 +18,14 @@ PixHoly 是运行在 Windows 上的神圣圣骑士像素循环工具，针对烈
 
 ## 快速开始
 
-使用 Windows、Python 3.13、uv，以及简体中文正式服客户端。当前插件声明 Interface `120100`、版本 `12.1.0.69933`，专精门控为神圣序号1。
+使用 Windows、系统级安装到 `C:\python` 的 Python 3.13，以及简体中文正式服客户端。当前插件声明 Interface `120100`、版本 `12.1.0.69933`，专精门控为神圣序号1。
 
 ```powershell
 git clone https://github.com/liantian-cn/PixWOW.git
 cd PixWOW
-uv sync --locked
+C:\python\python.exe -m pip install -r requirements.txt
 cd PixHoly
-uv run pythonw -m pix
+C:\python\pythonw.exe -m pix
 ```
 
 在桌面界面中选择游戏进程，点击**拷贝插件**，将插件安装到 `Interface/AddOns/PixHoly/`，然后在游戏内 `/reload`。
@@ -80,12 +80,12 @@ Lua 显示五人状态，Python 解码后按生命评分动态选择治疗对象
 在当前项目子目录执行：
 
 ```powershell
-uv run --locked pyright pix
-uv run --locked python -m compileall -q pix
+C:\python\python.exe -m pyright pix
+C:\python\python.exe -m compileall -q pix
 git diff --check
 ```
 
-需要截图诊断时运行 `uv run --locked python -m pix.test_captura`，只截图定位。
+需要截图诊断时运行 `C:\python\python.exe -m pix.test_captura`，只截图定位。
 
 ## 常见问题
 
@@ -97,7 +97,7 @@ git diff --check
 
 ## 共用环境与构建
 
-本项目共用 [PixWOW 根目录](../README.md) 的 Python 3.13、依赖、锁文件和 `.venv`。安装依赖在根目录运行 `uv sync --locked`；运行与检查命令在 `PixHoly` 子目录执行，工作目录决定加载哪份 `pix`。
+本项目共用 [PixWOW 根目录](../README.md) 的 Python 3.13 与根 `requirements.txt`。安装依赖在根目录运行 `C:\python\python.exe -m pip install -r requirements.txt`；运行与检查命令在 `PixHoly` 子目录执行，工作目录决定加载哪份 `pix`。
 
 在仓库根目录运行 `./build.ps1` 统一打包，产物位于根目录的 `dist/PixHoly/`，分发时保留整个目录。构建要求与自动发现规则见[根目录构建说明](../README.md#构建全部项目)。
 

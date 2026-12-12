@@ -1,22 +1,21 @@
 @echo off
 setlocal
 title PixHoly
-pushd "%~dp0.."
+pushd "%~dp0..\PixHoly"
 if errorlevel 1 (
-    echo Failed to open the repository directory.
+    echo Failed to open the application directory.
     pause
     exit /b 1
 )
 
-where uv >nul 2>&1
-if errorlevel 1 (
-    echo uv was not found. Install uv and add it to PATH, then try again.
+if not exist "C:\python\pythonw.exe" (
+    echo C:\python\pythonw.exe was not found. Install Python to C:\python, then try again.
     popd
     pause
     exit /b 1
 )
 
-powershell.exe -NoProfile -Command "try { Start-Process -FilePath 'uv' -ArgumentList 'run','--locked','--directory','PixHoly','pythonw','-m','pix' -WorkingDirectory (Get-Location).Path -WindowStyle Hidden -ErrorAction Stop | Out-Null; exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }"
+powershell.exe -NoProfile -Command "try { Start-Process -FilePath 'C:\python\pythonw.exe' -ArgumentList '-m','pix' -WorkingDirectory (Get-Location).Path -WindowStyle Hidden -ErrorAction Stop | Out-Null; exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }"
 set "launch_exit_code=%errorlevel%"
 popd
 if not "%launch_exit_code%"=="0" (

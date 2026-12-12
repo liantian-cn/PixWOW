@@ -31,17 +31,17 @@ PixRetribution 是运行在 Windows 上的《魔兽世界》烈日惩戒骑像�
 | 项目 | 要求 |
 | --- | --- |
 | 操作系统 | Windows，截图和按键驱动使用 Windows API |
-| Python | 3.13，使用 uv 管理环境与依赖 |
+| Python | 3.13，系统级安装到 `C:\python`，依赖由根 `requirements.txt` 提供 |
 | 游戏 | 《魔兽世界》正式服，烈日惩戒骑 |
 | 客户端语言 | 当前技能宏使用简体中文名称 |
 | 插件版本 | 当前 TOC 声明 Interface `120100`、版本 `12.1.0.69933`；这是仓库声明的版本，不代表其他版本已验证 |
 
-先安装 Git 和 uv，然后在 PowerShell 中运行：
+先安装 Git 和 Python 3.13（安装到 `C:\python`），然后在 PowerShell 中运行：
 
 ```powershell
 git clone https://github.com/liantian-cn/PixWOW.git
 cd PixWOW
-uv sync --locked
+C:\python\python.exe -m pip install -r requirements.txt
 cd PixRetribution
 ```
 
@@ -50,7 +50,7 @@ cd PixRetribution
 启动游戏，再在项目目录中启动桌面程序：
 
 ```powershell
-uv run pythonw -m pix
+C:\python\pythonw.exe -m pix
 ```
 
 1. 等待桌面程序识别游戏进程并显示游戏目录。
@@ -85,7 +85,7 @@ World of Warcraft/
 
 ### 3. 启动截图与循环
 
-安装完成后，继续使用已打开的桌面程序；如果采用手动安装且尚未启动程序，先运行 `uv run pythonw -m pix`。
+安装完成后，继续使用已打开的桌面程序；如果采用手动安装且尚未启动程序，先运行 `C:\python\pythonw.exe -m pix`。
 
 1. 进入游戏，保持插件像素区域在桌面上可见、不被遮挡。
 2. 点击桌面程序的 **启动截图**，查看定位状态。
@@ -192,8 +192,8 @@ flowchart LR
 ### 本地检查
 
 ```powershell
-uv run pyright pix
-uv run python -m compileall pix
+C:\python\python.exe -m pyright pix
+C:\python\python.exe -m compileall -q pix
 git diff --check
 ```
 
@@ -210,7 +210,7 @@ git diff --check
 确认插件已经加载、像素区域完整可见，且 `pix/lua/core/base.lua` 中 `debug = false`。调试模式会放大像素区域，不符合当前解码器的尺寸要求。可以先运行一次只截图、不发送按键的诊断：
 
 ```powershell
-uv run python -m pix.test_captura
+C:\python\python.exe -m pix.test_captura
 ```
 
 诊断会输出定位坐标和区域宽高，或具体失败原因。
@@ -229,7 +229,7 @@ uv run python -m pix.test_captura
 
 ## 共用环境与构建
 
-本项目共用 [PixWOW 根目录](../README.md) 的 Python 3.13、依赖、锁文件和 `.venv`。安装依赖在根目录运行 `uv sync --locked`；运行与检查命令在 `PixRetribution` 子目录执行，工作目录决定加载哪份 `pix`。
+本项目共用 [PixWOW 根目录](../README.md) 的 Python 3.13 与根 `requirements.txt`。安装依赖在根目录运行 `C:\python\python.exe -m pip install -r requirements.txt`；运行与检查命令在 `PixRetribution` 子目录执行，工作目录决定加载哪份 `pix`。
 
 在仓库根目录运行 `./build.ps1` 统一打包，产物位于根目录的 `dist/PixRetribution/`，分发时保留整个目录。构建要求与自动发现规则见[根目录构建说明](../README.md#构建全部项目)。
 
