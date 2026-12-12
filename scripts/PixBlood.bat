@@ -15,7 +15,7 @@ if not exist "C:\python\pythonw.exe" (
     exit /b 1
 )
 
-powershell.exe -NoProfile -Command "try { Start-Process -FilePath 'C:\python\pythonw.exe' -ArgumentList '-m','pix' -WorkingDirectory (Get-Location).Path -WindowStyle Hidden -ErrorAction Stop | Out-Null; exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }"
+powershell.exe -NoProfile -Command "try { Start-Process -FilePath 'C:\python\pythonw.exe' -ArgumentList '-m','pix' -WorkingDirectory (Get-Location).Path -WindowStyle Normal -ErrorAction Stop | Out-Null; exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }"
 set "launch_exit_code=%errorlevel%"
 popd
 if not "%launch_exit_code%"=="0" (
