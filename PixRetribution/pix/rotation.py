@@ -104,6 +104,21 @@ class Rotation:
 
         return None
 
+    @staticmethod
+    def _can_use_regular_wake_of_ashes(wings_cd: float, holy_power: int) -> bool:
+        # 如果 复仇之怒剩余冷却至少 29 秒
+        # => 仅在圣能不超过 2 点时允许常规灰烬觉醒
+        if wings_cd >= 29:
+            return holy_power <= 2
+        # 如果 剩余冷却至少 27.5 秒但不足 29 秒
+        # => 放宽到圣能不超过 3 点
+        elif wings_cd >= 27.5:
+            return holy_power <= 3
+        # 如果 剩余冷却不足 27.5 秒
+        # => 仍在冷却时不限圣能，已就绪时保留给爆发
+        else:
+            return wings_cd > 0
+
     def single_target_rotation(self, ctx: Context) -> Cast | Use | None:
         # 如果 独立爆发药水开关开启，且新爆发药水或圣光潜力任一可用
         # => 通过原圣光潜力宏优先尝试新爆发药水
@@ -157,6 +172,12 @@ class Rotation:
             if attack_range:
                 return Cast("神圣风暴", "四件套单体触发")
 
+        # 如果 目标在攻击范围内、灰烬觉醒就绪且符合复仇之怒剩余冷却对应的圣能条件
+        # => 在常规最终审判消耗前施放 灰烬觉醒
+        if (attack_range and ctx.spell_cd_wake_of_ashes == 0
+                and self._can_use_regular_wake_of_ashes(ctx.spell_cd_avenging_wrath, holy_power)):
+            return Cast("灰烬觉醒")
+
         # 如果 圣能至少 4 点
         # => 在攻击射程内按单体最终审判消耗
         if holy_power >= 4:
@@ -164,12 +185,6 @@ class Rotation:
             # => 施放 最终审判
             if attack_range:
                 return Cast("最终审判", "至少4圣能")
-
-        # 如果 复仇之怒冷却大于 0、灰烬觉醒冷却就绪，圣能不多于 2 点且目标在攻击范围内
-        # => 施放 灰烬觉醒
-        if (ctx.spell_cd_avenging_wrath > 0 and ctx.spell_cd_wake_of_ashes == 0
-                and holy_power <= 2 and attack_range):
-            return Cast("灰烬觉醒")
 
         # 如果 圣能至少 3 点且有晨光
         # => 在攻击射程内按单体最终审判消耗
@@ -289,6 +304,12 @@ class Rotation:
             if attack_range:
                 return Cast("最终审判", "四件套多目标触发")
 
+        # 如果 目标在攻击范围内、灰烬觉醒就绪且符合复仇之怒剩余冷却对应的圣能条件
+        # => 在常规神圣风暴消耗前施放 灰烬觉醒
+        if (attack_range and ctx.spell_cd_wake_of_ashes == 0
+                and self._can_use_regular_wake_of_ashes(ctx.spell_cd_avenging_wrath, holy_power)):
+            return Cast("灰烬觉醒")
+
         # 如果 圣能至少 4 点
         # => 在攻击射程内按多目标神圣风暴消耗
         if holy_power >= 4:
@@ -296,12 +317,6 @@ class Rotation:
             # => 施放 神圣风暴
             if attack_range:
                 return Cast("神圣风暴", "至少4圣能")
-
-        # 如果 复仇之怒冷却大于 0、灰烬觉醒冷却就绪，圣能不多于 2 点且目标在攻击范围内
-        # => 施放 灰烬觉醒
-        if (ctx.spell_cd_avenging_wrath > 0 and ctx.spell_cd_wake_of_ashes == 0
-                and holy_power <= 2 and attack_range):
-            return Cast("灰烬觉醒")
 
         # 如果 圣能至少 3 点且有晨光
         # => 在攻击射程内按多目标神圣风暴消耗
